@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ごみ収集ポータル</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--green:#15923a;--green2:#2fb653;--red:#e94347;--orange:#f59e0b;--blue:#2563eb;--bg:#f5f8f5;--card:#fff;--line:#e6e9e6;--text:#171717;--muted:#69736d;--shadow:0 8px 24px rgba(20,70,35,.08)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;color:var(--text)}
+.app{width:100%;max-width:430px;margin:0 auto;min-height:100vh;background:#fbfdfb;padding-bottom:84px}
+header{position:sticky;top:0;z-index:20;background:rgba(251,253,251,.96);backdrop-filter:blur(18px);padding:14px 14px 8px;border-bottom:1px solid rgba(0,0,0,.03)}
+.topbar{display:grid;grid-template-columns:42px 1fr 42px;align-items:center}.iconbtn{border:0;background:transparent;font-size:25px;color:#333;padding:6px}
+h1{margin:0;text-align:center;color:#087a28;font-size:25px}.page{display:none}.page.active{display:block}main{padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px;margin-bottom:14px}
+.card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.card-title h2{margin:0;font-size:18px}.left{display:flex;align-items:center;gap:8px}
+.green{color:var(--green)}.red{color:var(--red)}.orange{color:var(--orange)}.blue{color:var(--blue)}
+.today-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.today-box{border-radius:17px;padding:14px 8px;text-align:center;min-height:168px;display:flex;flex-direction:column;justify-content:center;border:1px solid}
+.today-box .emoji{font-size:38px}.today-box b{display:block;font-size:16px;margin:9px 0 10px;line-height:1.25}.today-box p{margin:3px 0;font-weight:800;font-size:14px;line-height:1.35}.today-box small{display:inline-block;border-radius:999px;padding:5px 10px;margin-top:7px;font-weight:900;font-size:12px}
+.burn-box{background:#fff6f6;border-color:#ffd7d7}.burn-box small{background:#ffe7e8;color:var(--red)}.resource-box{background:#f4fff6;border-color:#d8f5de}.resource-box small{background:#e1f7e7;color:var(--green)}.other-panel{margin-top:10px;background:#f5fff8;border:1px solid #d8f5de;border-radius:16px;padding:12px}.other-title{display:flex;align-items:center;justify-content:space-between;font-weight:900;margin-bottom:8px}.other-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.other-item{background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px;display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center}.other-item .oi{font-size:27px}.other-item b{display:block;font-size:14px}.other-item span{font-size:12px;color:var(--muted);font-weight:800}
+.primary{border:0;border-radius:13px;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;padding:14px;font-size:16px;font-weight:900;width:100%;margin-top:12px}
+.bluebtn{display:block;text-align:center;text-decoration:none;border:0;border-radius:13px;background:#2563eb;color:#fff;padding:14px;font-size:15px;font-weight:900;width:100%;margin-top:10px}.sub{border:1px solid var(--line);border-radius:13px;background:#fff;color:#333;padding:12px;font-weight:900;width:100%;margin-top:10px}
+.link-row{display:flex;align-items:center;justify-content:center;color:var(--green);font-weight:900;padding:12px 0 0}
+.notice-list,.schedule-list,.record-list{display:grid;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#fff}.notice,.schedule,.record{padding:12px;border-bottom:1px solid var(--line)}.notice:last-child,.schedule:last-child,.record:last-child{border-bottom:0}
+.notice{display:grid;grid-template-columns:58px 1fr 18px;align-items:center;gap:8px}.label{border-radius:8px;padding:4px 7px;color:#fff;font-size:11px;font-weight:900;text-align:center;white-space:nowrap}.label.green{background:var(--green)}.label.orange{background:var(--orange)}.label.blue{background:var(--blue)}.label.red{background:var(--red)}
+.notice b{font-size:14px;line-height:1.4}.schedule{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center}.schedule-main{display:grid;gap:4px}.schedule-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.schedule-date{font-size:17px;font-weight:900}.schedule-name{font-size:14px}.bar{height:44px;border-radius:999px;background:var(--green)}.bar.redbar{background:var(--red)}.muted{color:var(--muted);font-size:12px}.pill{border-radius:999px;padding:5px 10px;background:#e8f7ec;color:var(--green);font-size:12px;font-weight:900;white-space:nowrap}.pill.redpill{background:#ffe7e8;color:var(--red)}
+.record{display:grid;grid-template-columns:1fr 78px 18px;align-items:center;gap:10px}.record-img{width:74px;height:52px;object-fit:cover;border-radius:10px;background:#eef1ee}.record b{font-size:15px}.record p{margin:5px 0 0;font-size:14px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:430px;width:100%;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:transparent;padding:8px 1px 7px;color:#777;font-weight:800;font-size:10px}nav button span{display:block;font-size:22px;margin-bottom:2px}nav button.active{color:var(--green)}
+.form label{display:block;font-weight:900;margin:12px 0 6px}.form input,.form select,.form textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;background:#fff}.form textarea{min-height:80px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.page-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}.back{border:0;background:#fff;border-radius:12px;width:42px;height:42px;font-size:26px;box-shadow:var(--shadow)}.page-head h2{margin:0;font-size:22px}
+.calendar{display:grid;gap:12px}.month{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}.month h3{text-align:center;margin:0 0 10px;color:var(--green)}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wd{text-align:center;font-size:11px;font-weight:900;color:#777}.day{min-height:45px;background:#fafafa;border-radius:8px;padding:4px;text-align:center;font-size:12px}.day.today{outline:3px solid var(--green)}.dnum{font-weight:900}.chip{display:block;font-size:9px;border-radius:4px;padding:1px 2px;margin-top:2px;color:#111}.chip.burn{background:var(--red);color:#fff}.chip.can{background:#ffc8d5}.chip.plastic{background:#ffe86a}.chip.bottle{background:#bde9ff}.chip.hazard{background:#bde9ff}.chip.paper{background:#b7f266}.chip.nonburn{background:#d9d9d9}.chip.bulk{background:#c9a7ff}.chip.center{background:#bdecc9}.chip.res{background:#e1f7e7}
+.manual-item{display:grid;grid-template-columns:42px 1fr 20px;align-items:center;border-bottom:1px solid var(--line);padding:13px 0}.manual-item:last-child{border-bottom:0}.manual-item .emoji{font-size:28px}.manual-item b{display:block}.small{font-size:12px;color:var(--muted);line-height:1.5}.info{background:#eef7ff;border:1px solid #cfe8ff;border-radius:14px;padding:12px;color:#174a7a}
+
+.board-img{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:8px;background:#eef1ee}
+.board-post{display:grid;gap:6px;padding:12px;border-bottom:1px solid var(--line)}
+.board-post:last-child{border-bottom:0}
+.board-post h3{margin:0;font-size:16px}
+.board-meta{font-size:12px;color:var(--muted)}
+.contact-post{display:grid;gap:6px;padding:12px;border-bottom:1px solid var(--line)}
+.contact-post:last-child{border-bottom:0}
+.contact-post h3{margin:0;font-size:16px}
+
+
+.menu-card{display:grid;gap:10px}
+.menu-large{display:grid;grid-template-columns:42px 1fr 20px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.menu-large .mi{font-size:28px}.menu-large b{font-size:16px}.menu-large span{font-size:12px;color:var(--muted)}
+.count-badge{border-radius:999px;background:#e8f7ec;color:var(--green);font-size:12px;font-weight:900;padding:4px 9px}
+
+
+.delete-btn{border:0;background:transparent;color:#999;border-radius:8px;padding:0 3px;font-weight:900;font-size:13px;line-height:1}
+.visible-delete{background:#fee2e2!important;color:#b91c1c!important;padding:6px 10px!important;border-radius:999px!important;font-size:12px!important;margin-top:6px!important;display:inline-block!important}
+.item-actions{position:absolute;top:5px;right:5px;display:flex;justify-content:flex-end}
+.board-post,.contact-post,.record{position:relative}
+
+
+nav button{position:relative}
+.nav-dot{position:absolute;top:6px;right:18px;width:9px;height:9px;border-radius:50%;background:#e94347;box-shadow:0 0 0 2px #fff;display:none}
+nav button.has-update .nav-dot{display:block}
+
+
+.log-item{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.log-item:last-child{border-bottom:0}
+.log-item b{font-size:15px}
+.log-meta{font-size:12px;color:var(--muted)}
+.admin-actions{display:grid;gap:10px}
+.history-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.history-filter input,.history-filter select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:15px;background:#fff}.history-group{font-weight:900;color:var(--green);padding:12px 12px 6px}.history-empty{padding:14px;color:var(--muted)}
+
+.env-card{display:grid;gap:10px}
+.env-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.file-label{display:inline-block;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font-weight:900;color:var(--green);font-size:14px}
+.file-label input{display:none}
+.pdf-viewer{width:100%;height:360px;border:1px solid var(--line);border-radius:14px;background:#f7faf7;overflow:hidden}
+.pdf-viewer iframe,.pdf-viewer object{width:100%;height:100%;border:0}
+.pdf-empty{padding:14px;color:var(--muted);font-size:13px;line-height:1.6;background:#f7faf7;border:1px dashed #cfd8cf;border-radius:14px}
+.fy-title{text-align:center;font-weight:900;color:var(--green);margin-bottom:10px}
+
+
+.exception-list{display:grid;gap:8px;margin-top:8px}
+.exception-item,.notif-item{position:relative;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 34px 10px 10px}
+.exception-item b,.notif-item b{display:block;font-size:14px}
+.exception-item span,.notif-item span{font-size:12px;color:var(--muted)}
+.notif-list{display:grid;gap:8px;margin-top:10px}
+.badge-reason{display:inline-block;border-radius:999px;background:#fff4d6;color:#9a6500;font-size:11px;font-weight:900;padding:3px 8px;margin-top:4px}
+
+
+.day-event{display:block;position:relative}
+.day-event .chip{width:100%;cursor:pointer}
+.day-tools{display:grid;gap:8px}
+.day-delete-list{display:grid;gap:8px;margin-top:10px}
+.day-delete-item{position:relative;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 34px 10px 10px}
+.day-delete-item b{display:block;font-size:14px}
+.day-delete-item span{font-size:12px;color:var(--muted)}
+
+
+.priority-normal{background:#eaf2ff;color:#2563eb}
+.priority-important{background:#fff4d6;color:#b76b00}
+.priority-emergency{background:#ffe2e2;color:#d92c2c}
+.emergency-banner{background:#d92c2c;color:#fff;padding:12px 14px;border-radius:14px;font-weight:900;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+
+/* UI improvement pack */
+.home-hero{background:linear-gradient(135deg,#f2fff5,#ffffff);border:1px solid #d7f2dd;border-radius:22px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.todo-card{background:#103d1d;color:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 8px 22px rgba(16,61,29,.18)}
+.todo-card h2{margin:0 0 8px;font-size:18px}
+.todo-list{display:grid;gap:7px}
+.todo-item{background:rgba(255,255,255,.12);border-radius:12px;padding:9px 10px;font-weight:800;font-size:14px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.quick-btn{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center;text-align:left}
+.quick-btn .qi{font-size:28px}.quick-btn b{display:block;font-size:15px}.quick-btn span{font-size:12px;color:var(--muted)}
+.today-box{min-height:182px}
+.today-box .emoji{font-size:42px}
+.today-box b{font-size:17px}
+.today-box p{font-size:14px}
+.board-post{border-left:6px solid #2563eb}
+.board-post.priority-important-border{border-left-color:#f59e0b}
+.board-post.priority-emergency-border{border-left-color:#e94347}
+.notice{min-height:58px}
+.section-label{font-size:12px;color:var(--muted);font-weight:900;margin:4px 0 8px}
+nav{grid-template-columns:repeat(5,1fr)!important}
+nav button span{font-size:22px}
+.large-mode body,.large-mode .app{font-size:18px}
+.large-mode .card-title h2{font-size:21px}
+.large-mode .today-box b{font-size:19px}
+.large-mode .today-box p{font-size:16px}
+.mode-toggle{display:flex;gap:8px;background:#eef7ef;border-radius:999px;padding:4px}
+.mode-toggle button{border:0;border-radius:999px;padding:8px 10px;background:transparent;font-weight:900;color:var(--muted)}
+.mode-toggle button.active{background:#fff;color:var(--green);box-shadow:var(--shadow)}
+
+
+/* color variation pack */
+.card-soft-green{background:linear-gradient(135deg,#f4fff6,#ffffff);border:1px solid #d6f2dc}
+.card-soft-blue{background:linear-gradient(135deg,#f3f8ff,#ffffff);border:1px solid #d7e7ff}
+.card-soft-orange{background:linear-gradient(135deg,#fff8ef,#ffffff);border:1px solid #ffe0b5}
+.card-soft-purple{background:linear-gradient(135deg,#faf5ff,#ffffff);border:1px solid #ead8ff}
+.card-soft-red{background:linear-gradient(135deg,#fff5f5,#ffffff);border:1px solid #ffd8d8}
+.home-section-gap{margin-bottom:14px}
+.quick-btn{transition:.18s transform,.18s box-shadow}
+.quick-btn:active{transform:scale(.98)}
+
+
+
+.record-img,.board-img{cursor:pointer}
+
+
+/* iPhone date input width fix */
+.form input[type="date"]{
+  width:100%;
+  max-width:100%;
+  display:block;
+  box-sizing:border-box;
+  text-align:center;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.form input,
+.form select,
+.form textarea{
+  max-width:100%;
+  box-sizing:border-box;
+}
+
+
+.fixed-date{
+  min-width:0!important;
+  padding-left:12px!important;
+  padding-right:12px!important;
+}
+
+
+/* soft future ui */
+body{
+ background:linear-gradient(180deg,#f6fbf6 0%,#eef8ef 45%,#f8fbf8 100%)!important;
+}
+.app{
+ background:rgba(255,255,255,.92)!important;
+ backdrop-filter:blur(10px);
+}
+.card,.panel,.section,.list-card{
+ border-radius:28px!important;
+ box-shadow:0 8px 30px rgba(70,120,70,.08)!important;
+ border:1px solid rgba(120,180,120,.12)!important;
+ background:rgba(255,255,255,.92)!important;
+}
+.primary{
+ background:linear-gradient(135deg,#1db954,#43d66d)!important;
+ border:none!important;
+ box-shadow:0 6px 18px rgba(29,185,84,.18)!important;
+}
+.navbar,.bottom-nav{
+ background:rgba(255,255,255,.95)!important;
+ backdrop-filter:blur(12px)!important;
+ border-top:1px solid rgba(120,180,120,.12)!important;
+}
+h1,h2,h3{
+ letter-spacing:.02em;
+}
+.today-card{
+ background:linear-gradient(135deg,#ffffff,#f2fff4)!important;
+}
+.schedule-item{
+ border-radius:20px!important;
+}
+.menu-btn,.icon-btn{
+ border-radius:18px!important;
+ background:#f4faf4!important;
+}
+
+
+/* PDF/image fit viewer fix */
+.viewer-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.72);
+  z-index:9999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+}
+.viewer-modal.active{display:flex}
+.viewer-box{
+  width:calc(100vw - 20px);
+  max-width:520px;
+  max-height:90vh;
+  background:#fff;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 12px 40px rgba(0,0,0,.35);
+}
+.viewer-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 12px;
+  border-bottom:1px solid var(--line);
+  font-weight:900;
+}
+.viewer-close{
+  border:0;
+  background:#eef1ee;
+  border-radius:999px;
+  width:38px;
+  height:38px;
+  font-size:22px;
+  font-weight:900;
+}
+.viewer-content{
+  height:calc(90vh - 60px);
+  overflow:auto;
+  background:#f8faf8;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+}
+.viewer-content img{
+  width:100%;
+  height:auto;
+  object-fit:contain;
+  display:block;
+}
+.viewer-content iframe,
+.viewer-content object,
+.viewer-content embed{
+  width:100%;
+  height:calc(90vh - 60px);
+  border:0;
+  background:#fff;
+}
+.viewer-help{
+  font-size:12px;
+  color:#69736d;
+  padding:6px 10px;
+  background:#f5f8f5;
+  border-bottom:1px solid var(--line);
+}
+
+
+/* floating menu */
+nav{display:none!important}
+.fab-nav{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9999}
+.fab-main{width:64px;height:64px;border-radius:999px;border:0;background:linear-gradient(135deg,#1fa34a,#43d66d);color:#fff;font-size:30px;font-weight:900;box-shadow:0 12px 30px rgba(20,150,60,.32)}
+.fab-panel{position:absolute;right:0;bottom:76px;width:210px;display:none;gap:8px;padding:10px;border-radius:22px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid rgba(100,180,120,.22);box-shadow:0 16px 46px rgba(0,0,0,.18)}
+.fab-nav.open .fab-panel{display:grid}
+.fab-item{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px;border:0;background:#f5fbf6;border-radius:15px;padding:11px 12px;text-align:left;font-weight:900;color:#183b22;font-size:15px}
+.fab-item span{font-size:24px}
+.fab-backdrop{position:fixed;inset:0;z-index:9998;display:none}
+.fab-backdrop.active{display:block}
+
+
+.lang-btn{position:absolute;top:14px;right:16px;border:0;background:#eef8ef;border-radius:999px;padding:8px 12px;font-weight:800}
+
+
+.month-select-note{font-size:12px;color:var(--muted);margin-top:6px}
+
+
+/* language selector */
+.lang-btn{position:absolute;top:14px;right:16px;border:0;background:#eef8ef;border-radius:999px;padding:8px 12px;font-weight:900;color:#146b2f;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.lang-panel{position:fixed;right:14px;top:58px;width:230px;max-height:70vh;overflow:auto;background:rgba(255,255,255,.98);border:1px solid rgba(100,180,120,.22);border-radius:18px;box-shadow:0 14px 42px rgba(0,0,0,.18);z-index:10000;display:none;padding:8px}
+.lang-panel.active{display:grid;gap:6px}
+.lang-option{border:0;background:#f5fbf6;border-radius:13px;padding:11px 12px;text-align:left;font-weight:900;color:#183b22}
+.lang-option.active{background:#dff6e5;color:#0f8a35}
+.lang-help{font-size:12px;color:#69736d;padding:8px 10px;line-height:1.5}
+
+
+#resourceRules .card{border-radius:16px}
+#resourceRules label{font-size:13px;color:var(--muted)}
+#calendarMonthSelect{width:100%;max-width:100%;box-sizing:border-box}
+
+@media(min-width:700px){body{padding:24px 0}.app{border-radius:26px;overflow:hidden;box-shadow:0 0 45px rgba(0,0,0,.10)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><button id="langBtn" class="lang-btn" onclick="toggleLangMenu()">🌐 日本語</button></header>
+<main>
+<section id="home" class="page active"><div id="emergencyBanner"></div>
+
+<section class="card"><div class="card-title"><div class="left"><h2>お知らせ</h2></div><button class="iconbtn green" style="font-size:13px" onclick="openPage('notice')">すべて見る ›</button></div><div class="notice-list" id="noticeHome"></div></section>
+<section class="card"><div class="card-title"><div class="left"><h2>今日のごみ</h2></div></div><div class="today-grid"><div class="today-box burn-box"><div class="emoji">🔥</div><b class="red">もやすしかないゴミ</b><p id="burnToday"></p><p id="burnNext"></p></div><div class="today-box resource-box"><div class="emoji">♻️</div><b class="green">資源ごみ</b><p id="resToday"></p><p id="resNext"></p><small id="resKind"></small></div></div><div class="other-panel"><div class="other-title"><span>その他ゴミ</span></div><div class="other-list"><div class="other-item"><div class="oi">🛋️</div><div><b>粗大ごみ</b><span id="bulkNext">次回 --</span></div></div><div class="other-item"><div class="oi">🏢</div><div><b>環境センター受入日</b><span id="centerNext">次回 --</span></div></div></div></div><button class="primary" onclick="openPage('calendar')">📅 収集日カレンダーを見る　›</button></section>
+<section class="card"><div class="card-title"><div class="left"><span class="orange">📷</span><h2>分別サポート記録</h2></div></div><p class="small">出し方のや、分別ミスの振り返り用に記録します</p><div class="record-list" id="recordList"></div></section>
+<section class="card"><div class="card-title"><div class="left"><span class="blue">♻️</span><h2>環境衛生推進委員会</h2></div><button class="iconbtn green" style="font-size:13px" onclick="openPage('committee')">開く ›</button></div><div class="notice-list"><div class="notice card-soft-orange"><span class="label green">委員会</span><div><span class="muted">掲示板</span><br><b>地域への委員会掲示をできます</b></div><span>›</span></div><div class="notice"><span class="label blue">活動</span><div><span class="muted">活動状況</span><br><b>清掃活動・内容を共有します</b></div><span>›</span></div><div class="notice"><span class="label orange">連絡</span><div><span class="muted">お問い合わせ</span><br><b>困りごとや相談先をできます</b></div><span>›</span></div></div></section>
+<section class="card"><button class="sub" onclick="openHistoryMenu('home')">📁 過去履歴はこちら　›</button></section>
+<section class="card env-card">
+  <div class="card-title"><div class="left"><h2>かんきょう情報</h2></div></div>
+  <p class="small">分別ルールはこちら</p>
+  <button class="primary" id="environmentOpenBtn" onclick="openEnvironmentPdf()">📄 かんきょう情報を見る</button>
+  
+  <p class="small" id="environmentPdfNameHome"></p>
+</section>
+</section>
+<section id="rules" class="page"><div class="page-head"><button class="back" onclick="openPage('home')">‹</button><h2>ルール設定</h2></div>
+<section class="card form">
+<h3 class="red">🔥 もやすしかないゴミ</h3>
+<div class="row2"><div><label>曜日1</label><select id="burn1"></select></div><div><label>曜日2</label><select id="burn2"></select></div></div>
+<h3 class="green">♻️ 資源ごみルール</h3><div id="resourceRules"></div>
+<h3 class="blue">🛋 粗大ごみ</h3><label>粗大ごみ日付</label><input id="bulkDate" class="fixed-date" type="date"><button class="sub" onclick="addBulkDate()">粗大ごみ日を追加</button><div id="bulkList" class="small"></div><h3 class="green">🏢 環境センター受入日</h3><label>受入日</label><input id="centerDate" class="fixed-date" type="date"><button class="sub" onclick="addCenterDate()">環境センター受入日を追加</button><div id="centerList" class="small"></div>
+<h3 class="orange">🗓 例外日設定</h3>
+<p class="small">祝日や市役所カレンダーの変更で、通常ルールと違う日だけ個別に調整します。通知予定にも反映されます。</p>
+<label>元の日付</label><input id="exFrom" class="fixed-date" type="date">
+<label>変更後の日付</label><input id="exTo" class="fixed-date" type="date">
+<label>ごみ種類</label>
+<select id="exKind">
+  <option value="burn">もやすしかないゴミ</option>
+  <option value="can">カン・ペットボトル</option>
+  <option value="plastic">プラスチック</option>
+  <option value="nonburn">もやせないゴミ</option>
+  <option value="bottle">ビン</option>
+  <option value="paper">紙</option>
+  <option value="hazard">有害ごみ</option>
+  <option value="bulk">粗大ごみ</option>
+  <option value="center">環境センター受入日</option>
+</select>
+<label>処理</label>
+<select id="exAction">
+  <option value="move">変更後の日付へ移動</option>
+  <option value="cancel">この日は中止</option>
+  <option value="add">変更後の日付に追加</option>
+</select>
+<label>理由</label><input id="exReason" placeholder="例：祝日変更、年末年始、臨時変更">
+<button class="sub" onclick="addExceptionRule()">例外日を追加</button>
+<div id="exceptionList" class="exception-list"></div>
+
+<h3 class="green">📅 かんきょうカレンダーPDF</h3>
+<p class="small">市役所PDFなどのかんきょうカレンダーを登録します。表示はカレンダーページのボタンから開けます。</p>
+<div class="env-tools">
+  <label class="file-label">PDFを追加<input type="file" id="environmentCalendarPdfInput" accept="application/pdf" onchange="saveEnvironmentCalendarPdf(this)"></label>
+  <button type="button" class="sub" onclick="clearEnvironmentCalendarPdf()">PDFを削除</button>
+</div>
+<p class="small" id="environmentCalendarPdfName"></p>
+
+<h3 class="green">🌱 かんきょう情報PDF</h3>
+<div class="env-tools">
+  <label class="file-label">PDFを追加<input type="file" id="environmentPdfInput" accept="application/pdf" onchange="saveEnvironmentPdf(this)"></label>
+  <button type="button" class="sub" onclick="clearEnvironmentPdf()">PDFを削除</button>
+</div>
+<p class="small" id="environmentPdfNameSetting"></p>
+<h3 class="blue">👀 表示モード</h3><div class="mode-toggle"><button id="uiModeNormal" type="button" onclick="setUIMode('normal')">標準</button><button id="uiModeLarge" type="button" onclick="setUIMode('large')">大きめ</button></div><div class="info"><b>設定について</b><br>火曜・金曜に変更したら、下の「ルールを保存して年間生成」を押すと即反映されます。</div>
+<button class="primary" onclick="saveRules()">ルールを保存して年間生成</button>
+</section></section>
+
+<section id="calendar" class="page"><div class="page-head"><button class="back" onclick="openPage('home')">‹</button><h2>年度カレンダー</h2></div><section class="card form"><label>年度</label><input id="yearInput" type="number" value="2026"><button class="primary" onclick="saveRules()">年度カレンダーを再生成</button><label>表示月</label><select id="calendarMonthSelect" onchange="renderCalendar()"></select></section>
+
+
+
+<section class="card">
+  <div class="card-title">
+    <div class="left"><h2>かんきょうカレンダー</h2></div>
+  </div>
+  <p class="small" id="environmentCalendarPdfNameCalendar"></p>
+  <button type="button" class="primary" onclick="openEnvironmentCalendarPdf()">📄 かんきょうカレンダーを見る</button>
+</section>
+
+<div id="calendarView" class="calendar"></div></section>
+
+
+
+
+<section id="committee" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('home')">‹</button><h2>環境衛生推進委員会</h2></div>
+
+  <section class="card">
+    <div class="card-title"><div class="left"><h2>委員会掲示</h2></div><span class="count-badge">最新5件</span></div>
+    <div id="circularList" class="notice-list"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title"><div class="left"><span class="blue">🧹</span><h2>活動状況</h2></div><span class="count-badge">最新5件</span></div>
+    <div id="activityList" class="notice-list"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title"><div class="left"><span class="orange">📮</span><h2>お問い合わせ</h2></div><span class="count-badge">最新5件</span></div>
+    <div id="contactList" class="notice-list"></div>
+    <button class="sub" onclick="openPage('contactForm')">お問い合わせを書く</button>
+  </section>
+
+
+</section>
+
+<section id="committeeAdd" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('committee')">‹</button><h2>委員会掲示に追加</h2></div>
+  <section class="card form">
+    <div class="card-title"><div class="left"><h2>委員会掲示・活動状況を追加</h2></div></div>
+    <label>掲示区分</label>
+    <select id="boardType">
+      <option value="回覧">委員会</option>
+      <option value="活動状況">活動状況</option>
+    </select>
+    <label>タイトル</label>
+    <input id="boardTitle" placeholder="例：5月度 ごみ集積所のお願い">
+    <label>内容</label>
+    <textarea id="boardText" placeholder="回覧内容や活動状況を入力してください"></textarea>
+    <label>写真</label>
+    <input type="file" id="boardImage" accept="image/*">
+    <button class="primary" onclick="addBoardPost()">委員会掲示に追加</button>
+  </section>
+
+  <section class="card">
+    <div class="card-title"><div class="left"><span class="orange">📮</span><h2>お問い合わせ内容</h2></div><span class="count-badge">最新5件</span></div>
+    <p class="small">委員側でするお問い合わせ一覧です。</p>
+    <div id="contactListForAdmin" class="notice-list"></div>
+  </section>
+</section>
+
+<section id="contactForm" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('committee')">‹</button><h2>お問い合わせ</h2></div>
+  <section class="card form">
+    <div class="card-title"><div class="left"><span class="orange">☎️</span><h2>お問い合わせを書く</h2></div></div>
+    <label>お名前</label>
+    <input id="contactName" placeholder="例：山田">
+    <label>内容</label>
+    <textarea id="contactText" placeholder="ごみ出し・分別・集積所についてのお問い合わせを入力してください"></textarea>
+    <button class="primary" onclick="addContactPost()">お問い合わせを追加</button>
+  </section>
+</section>
+
+
+<section id="notice" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('home')">‹</button><h2>お知らせ</h2></div>
+  <section class="card">
+    <div class="card-title">
+      <div class="left"><h2>お知らせ一覧</h2></div>
+    </div>
+    <div id="noticeAll" class="notice-list"></div>
+  </section>
+</section>
+
+<section id="noticeAdd" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('notice')">‹</button><h2>お知らせ追加</h2></div>
+  <section class="card form">
+    <label>区分</label>
+    <select id="noticeType">
+      <option value="お知らせ">お知らせ</option>
+      <option value="注意">注意</option>
+      <option value="環境センター">環境センター</option>
+    </select>
+    <label>タイトル</label>
+    <input id="noticeTitle" placeholder="例：環境センター受入日のお知らせ">
+    <label>内容</label>
+    <textarea id="noticeText" placeholder="お知らせ内容を入力してください"></textarea>
+    <button class="primary" onclick="addNoticePost()">お知らせに追加</button>
+  </section>
+</section>
+
+
+<section id="dayManage" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('calendar')">‹</button><h2>その日の予定変更</h2></div>
+  <section class="card">
+    <div class="card-title"><div class="left"><span class="blue">📅</span><h2 id="dayManageTitle">日付</h2></div></div>
+    <p class="small">急な変更があった場合、この日の予定を削除できます。削除すると例外日設定に「中止」として保存され、スケジュールと通知予定にも反映されます。</p>
+    <div id="dayEventList" class="day-delete-list"></div>
+  </section>
+  <section class="card form">
+    <div class="card-title"><div class="left"><span class="orange">➕</span><h2>この日に予定を追加</h2></div></div>
+    <label>ごみ種類</label>
+    <select id="dayAddKind">
+      <option value="burn">もやすしかないゴミ</option>
+      <option value="can">カン・ペットボトル</option>
+      <option value="plastic">プラスチック</option>
+      <option value="nonburn">もやせないゴミ</option>
+      <option value="bottle">ビン</option>
+      <option value="paper">紙</option>
+      <option value="hazard">有害ごみ</option>
+      <option value="bulk">粗大ごみ</option>
+      <option value="center">環境センター受入日</option>
+    </select>
+    <label>理由</label>
+    <input id="dayAddReason" placeholder="例：臨時変更、振替、追加回収">
+    <button class="primary" onclick="addEventFromCalendarDay()">この日に追加</button>
+  </section>
+</section>
+
+<section id="noticeSettings" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('home')">‹</button><h2>ごみ通知設定</h2></div>
+  <section class="card form">
+    <label><input type="checkbox" id="notifyBurn" checked> もやすしかないゴミ</label>
+    <label><input type="checkbox" id="notifyRes" checked> 資源ごみ</label>
+    <label><input type="checkbox" id="notifyOther" checked> 粗大ごみ・環境センター受入日</label>
+    <label>通知タイミング</label>
+    <select id="notifyTiming">
+      <option value="prev19">前日 19:00</option>
+      <option value="today7">当日 7:00</option>
+      <option value="both">前日19:00と当日7:00</option>
+    </select>
+    <button class="primary" onclick="saveNotificationSettings()">保存する</button>
+    <p class="small">※この画面は通知予定の確認用です。iPhoneの本物のプッシュ通知は、次段階でOneSignal/Firebase連携が必要です。</p>
+  </section>
+  <section class="card">
+    <div class="card-title"><div class="left"><h2>通知予定</h2></div><span class="count-badge">最新1</span></div>
+    <div id="notificationPreview" class="notif-list"></div>
+  </section>
+</section>
+<section id="recordForm" class="page"><div class="page-head"><button class="back" onclick="openPage('home')">‹</button><h2>分別サポート記録</h2></div><section class="card form"><label>日付</label><input type="date" id="recDate" class="fixed-date"><label>区分</label><select id="recType"><option>もやすしかないゴミ</option><option>資源ごみ</option><option>粗大ごみ</option></select><label>内容</label><textarea id="recText" placeholder="例：袋が指定袋ではなかった"></textarea><label>写真</label><input type="file" id="recImage" accept="image/*"><button class="primary" onclick="addRecord()">記録する</button></section></section>
+<section id="manual" class="page"><div class="page-head"><button class="back" onclick="openPage('home')">‹</button><h2>使い方</h2></div><section class="card"><div class="manual-item" onclick="openPage('rules')"><span class="emoji">⚙️</span><div><b>ルール設定</b><span class="small">収集ルールから年間カレンダーを自動生成</span></div><span>›</span></div><div class="manual-item" onclick="openPage('calendar')"><span class="emoji">📅</span><div><b>年度カレンダー</b><span class="small">4月〜翌3月で月別表示</span></div><span>›</span></div><div class="manual-item" onclick="openPage('recordForm')"><span class="emoji">📷</span><div><b>分別サポート記録</b><span class="small">写真付きで記録</span></div><span>›</span></div><div class="manual-item" onclick="openHistoryMenu('manual')"><span class="emoji">📁</span><div><b>過去履歴</b><span class="small">お知らせ・委員会掲示・分別サポートを見返す</span></div><span>›</span></div><div class="manual-item" onclick="openPage('admin')"><span class="emoji">🛠️</span><div><b>管理者ページ</b><span class="small">変更記録・管理操作を</span></div><span>›</span></div></section></section>
+
+
+<section id="historyMenu" class="page">
+  <div class="page-head"><button class="back" onclick="openPage(historyReturnPage||'home')">‹</button><h2>過去履歴</h2></div>
+  <section class="card">
+    <div class="manual-item" onclick="openPage('noticeHistory')"><span class="emoji">📣</span><div><b>お知らせ履歴</b><span class="small">過去のお知らせを</span></div><span>›</span></div>
+    <div class="manual-item" onclick="openPage('committeeHistory')"><span class="emoji">📁</span><div><b>委員会掲示履歴</b><span class="small">過去の投稿を</span></div><span>›</span></div>
+    <div class="manual-item" onclick="openPage('recordHistory')"><span class="emoji">📷</span><div><b>分別サポート履歴</b><span class="small">過去の記録を</span></div><span>›</span></div>
+  </section>
+</section>
+
+<section id="noticeHistory" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('historyMenu')">‹</button><h2>お知らせ履歴</h2></div>
+  <section class="card">
+    <div class="history-filter"><select id="noticeHistoryYear" onchange="renderHistories()"></select><input id="noticeHistorySearch" oninput="renderHistories()" placeholder="検索"></div>
+    <div id="noticeHistoryList" class="notice-list"></div>
+  </section>
+</section>
+
+<section id="committeeHistory" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('historyMenu')">‹</button><h2>委員会掲示履歴</h2></div>
+  <section class="card">
+    <div class="history-filter"><select id="committeeHistoryYear" onchange="renderHistories()"></select><input id="committeeHistorySearch" oninput="renderHistories()" placeholder="検索"></div>
+    <div id="committeeHistoryList" class="notice-list"></div>
+  </section>
+</section>
+
+<section id="recordHistory" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('historyMenu')">‹</button><h2>分別サポート履歴</h2></div>
+  <section class="card">
+    <div class="history-filter"><select id="recordHistoryYear" onchange="renderHistories()"></select><input id="recordHistorySearch" oninput="renderHistories()" placeholder="検索"></div>
+    <div id="recordHistoryList" class="notice-list"></div>
+  </section>
+</section>
+
+<section id="admin" class="page">
+  <div class="page-head"><button class="back" onclick="openPage('manual')">‹</button><h2>管理者ページ</h2></div>
+
+  <section class="card">
+    <div class="card-title"><div class="left"><span class="blue">🛠️</span><h2>変更記録</h2></div><span class="count-badge">最新2</span></div>
+    <div id="changeLogList" class="notice-list"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title"><div class="left"><span class="orange">⚠️</span><h2>管理操作</h2></div></div>
+    <div class="admin-actions">
+      <button class="sub" onclick="exportChangeLog()">変更記録を保存</button>
+      <button class="sub" onclick="clearChangeLog()">変更記録をクリア</button>
+    </div>
+    <p class="small">※この記録はこの端末のブラウザ内に保存されます。</p>
+  </section>
+</section>
+
+</main>
+<nav>
+  <button id="navHome" class="active" onclick="openPage('home',this)"><span>🏠</span>ホーム</button>
+  <button id="navCalendar" onclick="openPage('calendar',this)"><i class="nav-dot"></i><span>📅</span>カレンダー</button>
+  <button id="navCommittee" onclick="openPage('committee',this)"><i class="nav-dot"></i><span>♻️</span>委員会</button>
+  <button id="navRecord" onclick="openPage('recordForm',this)"><i class="nav-dot"></i><span>📷</span>記録</button>
+  <button id="navSettings" onclick="openPage('rules',this)"><i class="nav-dot"></i><span>⚙️</span>設定</button>
+</nav>
+</div>
+
+<div id="viewerModal" class="viewer-modal" onclick="closeViewer(event)">
+  <div class="viewer-box" onclick="event.stopPropagation()">
+    <div class="viewer-head">
+      <span id="viewerTitle">プレビュー</span>
+      <button class="viewer-close" onclick="closeViewer()">×</button>
+    </div>
+    <div id="viewerHelp" class="viewer-help">全体が見えない場合は、画面を縦向きにしてピンチ操作で調整してください。</div><div id="viewerContent" class="viewer-content"></div>
+  </div>
+</div>
+
+
+<div id="fabBackdrop" class="fab-backdrop" onclick="closeFabMenu()"></div>
+<div id="fabNav" class="fab-nav">
+<div class="fab-panel">
+<button class="fab-item" onclick="fabOpenPage('home')"><span>🏠</span>ホーム</button>
+<button class="fab-item" onclick="fabOpenPage('calendar')"><span>📅</span>カレンダー</button>
+<button class="fab-item" onclick="fabOpenPage('committee')"><span>📌</span>委員会</button>
+<button class="fab-item" onclick="fabOpenPage('recordForm')"><span>📷</span>記録</button>
+<button class="fab-item" onclick="fabOpenPage('rules')"><span>⚙️</span>設定</button>
+</div>
+<button class="fab-main" onclick="toggleFabMenu()">☰</button>
+</div>
+
+
+<div id="langPanel" class="lang-panel">
+  <div class="lang-help">表示言語を選択してください<br>Select language</div>
+  <button class="lang-option" data-lang="ja" onclick="setLanguage('ja')">🇯🇵 日本語</button>
+  <button class="lang-option" data-lang="en" onclick="setLanguage('en')">🇺🇸 English</button>
+  <button class="lang-option" data-lang="ne" onclick="setLanguage('ne')">🇳🇵 नेपाली</button>
+  <button class="lang-option" data-lang="bn" onclick="setLanguage('bn')">🇧🇩 বাংলা</button>
+  <button class="lang-option" data-lang="ur" onclick="setLanguage('ur')">🇵🇰 اردو</button>
+  <button class="lang-option" data-lang="hi" onclick="setLanguage('hi')">🇮🇳 हिन्दी</button>
+  <button class="lang-option" data-lang="vi" onclick="setLanguage('vi')">🇻🇳 Tiếng Việt</button>
+  <button class="lang-option" data-lang="pt" onclick="setLanguage('pt')">🇧🇷 Português</button>
+  <button class="lang-option" data-lang="zh" onclick="setLanguage('zh')">🇨🇳 中文</button>
+</div>
+
+<script>
+const W=[["0","日"],["1","月"],["2","火"],["3","水"],["4","木"],["5","金"],["6","土"]];
+const weeks=[["1","第1週"],["2","第2週"],["3","第3週"],["4","第4週"],["5","第5週"]];
+const defaultRules={year:2026,burnDays:[2,5],bulkDates:[],centerDates:[],resources:[{name:"カン・ペットボトル",code:"can",freq:"2",week1:1,day1:4,week2:3,day2:4,startMonth:1},{name:"プラスチック",code:"plastic",freq:"weekly",week1:1,day1:3,week2:1,day2:3,startMonth:10},{name:"もやせないゴミ",code:"nonburn",freq:"2",week1:2,day1:4,week2:4,day2:4,startMonth:1},{name:"ビン",code:"bottle",freq:"2",week1:1,day1:5,week2:3,day2:5,startMonth:1},{name:"紙",code:"paper",freq:"2",week1:1,day1:5,week2:3,day2:5,startMonth:1},{name:"有害ごみ",code:"hazard",freq:"1",week1:5,day1:4,week2:5,day2:4,startMonth:1}]};
+let rules=JSON.parse(localStorage.getItem("portal-rules-v2")||localStorage.getItem("portal-rules-v2")||"null")||defaultRules; if(!rules.centerDates)rules.centerDates=[]; if(!rules.exceptions)rules.exceptions=[]; rules.resources.forEach((r,i)=>{if(!r.code)r.code=["can","plastic","nonburn","bottle","paper","hazard"][i]||"res"}); ensurePaperRule();
+function ensurePaperRule(){if(!rules.resources.some(r=>r.name=="紙"||r.code=="paper")){const bottle=rules.resources.find(r=>r.name=="ビン"||r.code=="bottle")||{freq:"2",week1:1,day1:5,week2:3,day2:5,startMonth:1};const paper={...bottle,name:"紙",code:"paper"};const bi=rules.resources.findIndex(r=>r.name=="ビン"||r.code=="bottle");rules.resources.splice(bi>=0?bi+1:rules.resources.length,0,paper);localStorage.setItem("portal-rules-v2",JSON.stringify(rules));}}
+let events=[];let selectedCalendarDate=null;let records=JSON.parse(localStorage.getItem("portal-records-v2")||"[]");
+if(!records.length)records=[{date:"2025/05/07",type:"もやすしかないゴミ",text:"袋が指定袋ではなかった",img:""},{date:"2025/04/21",type:"資源ごみ",text:"分別ができていなかった",img:""}];
+let boardPosts=JSON.parse(localStorage.getItem("portal-board-v2")||"[]");
+if(!boardPosts.length)boardPosts=[
+  {date:"2026/05/10",type:"回覧",priority:"normal",title:"5月度 ごみ集積所のお願い",text:"各集積所の分別状況をお願いします。",img:""},
+  {date:"2026/05/12",type:"活動状況",priority:"important",title:"集積所A：分別状況済み",text:"大きな問題はありませんでした。",img:""}
+];
+boardPosts=boardPosts.map(p=>({...p,priority:p.priority||"normal"}));
+let contactPosts=JSON.parse(localStorage.getItem("portal-contact-v2")||"[]");
+if(!contactPosts.length)contactPosts=[
+  {date:"2026/05/13",name:"サンプル",text:"カラス対策ネットのをお願いします。"}
+];
+let customNotices=JSON.parse(localStorage.getItem("portal-custom-notices-v11")||"[]");
+let notificationSettings=JSON.parse(localStorage.getItem("portal-notification-settings-v1")||'{"burn":true,"res":true,"other":true,"timing":"prev19"}');
+let uiMode=localStorage.getItem("portal-ui-mode")||"normal";
+let deletedBaseNotices=JSON.parse(localStorage.getItem("portal-deleted-base-notices-v22")||"[]");
+function getBaseNotices(){
+  const base=[
+    {id:"auto-calendar",type:"お知らせ",date:"自動生成",text:"年度カレンダーをルールから生成しました",color:"green",base:true},
+    {id:"center-note",type:"注意",date:"環境センター",text:"受け入れ日は必要に応じてお知らせへ追加",color:"orange",base:true}
+  ];
+  return base.filter(n=>!deletedBaseNotices.includes(n.id));
+}
+let navUpdates=JSON.parse(localStorage.getItem("portal-nav-updates-v12")||"{}");
+let changeLogs=JSON.parse(localStorage.getItem("portal-change-logs-v13")||"[]");
+let historyReturnPage="home";
+const el=id=>document.getElementById(id);
+function opts(arr,val){return arr.map(([v,t])=>`<option value="${v}" ${String(v)==String(val)?"selected":""}>${t}</option>`).join("")}
+
+function initRuleForm(){
+  if(!el("burn1")||!el("burn2")||!el("resourceRules"))return;
+  el("burn1").innerHTML=opts(W,rules.burnDays[0]);
+  el("burn2").innerHTML=opts(W,rules.burnDays[1]);
+  if(el("yearInput"))el("yearInput").value=rules.year;
+  el("resourceRules").innerHTML=rules.resources.map((r,i)=>`
+    <div class="card" style="box-shadow:none;margin:10px 0;background:#fbfffc">
+      <b>${i+1}. ${r.name}</b>
+      <label>頻度</label>
+      <select id="freq${i}" onchange="toggleRule(${i})">
+        <option value="1" ${r.freq=="1"?"selected":""}>月1回</option>
+        <option value="2" ${r.freq=="2"?"selected":""}>月2回</option>
+        <option value="weekly" ${r.freq=="weekly"?"selected":""}>毎週</option>
+      </select>
+      <div class="row2">
+        <div><label>週1</label><select id="week1_${i}">${opts(weeks,r.week1)}</select></div>
+        <div><label>曜日1</label><select id="day1_${i}">${opts(W,r.day1)}</select></div>
+      </div>
+      <div class="row2" id="second${i}">
+        <div><label>週2</label><select id="week2_${i}">${opts(weeks,r.week2)}</select></div>
+        <div><label>曜日2</label><select id="day2_${i}">${opts(W,r.day2)}</select></div>
+      </div>
+    </div>`).join("");
+  rules.resources.forEach((_,i)=>toggleRule(i));
+  renderBulkList();
+}
+function toggleRule(i){
+  const f=el("freq"+i)?.value;
+  const second=el("second"+i);
+  const week1=el("week1_"+i);
+  if(second)second.style.display=f=="2"?"grid":"none";
+  if(week1)week1.disabled=f=="weekly";
+}
+function saveRules(){
+  rules.year=parseInt(el("yearInput")?.value||rules.year);
+  rules.burnDays=[parseInt(el("burn1").value),parseInt(el("burn2").value)];
+  rules.resources=rules.resources.map((r,i)=>({
+    name:r.name,
+    code:r.code,
+    freq:el("freq"+i).value,
+    week1:parseInt(el("week1_"+i).value),
+    day1:parseInt(el("day1_"+i).value),
+    week2:parseInt(el("week2_"+i)?.value||el("week1_"+i).value),
+    day2:parseInt(el("day2_"+i)?.value||el("day1_"+i).value),
+    startMonth:1
+  }));
+  localStorage.setItem("portal-rules-v2",JSON.stringify(rules));
+  addChangeLog("設定変更","収集ルールを変更しました");
+  markUpdated(["settings","calendar"]);
+  events=generateEvents();
+  initCalendarMonthSelect(true);
+  render(false);
+  alert("反映しました");
+}
+
+function addExceptionRule(){
+  const from=el("exFrom").value;
+  const to=el("exTo").value;
+  const kind=el("exKind").value;
+  const action=el("exAction").value;
+  const reason=el("exReason").value||"例外設定";
+  if((action=="move"||action=="cancel")&&!from){alert("元の日付を入力してください");return;}
+  if((action=="move"||action=="add")&&!to){alert("変更後の日付を入力してください");return;}
+  rules.exceptions.unshift({from,to,kind,action,reason});
+  localStorage.setItem("portal-rules-v2",JSON.stringify(rules));
+  addChangeLog("例外日追加",`${eventMeta(kind).name}：${reason}`);
+  markUpdated(["settings","calendar"]);
+  el("exFrom").value="";el("exTo").value="";el("exReason").value="";
+  render(false);
+}
+function deleteExceptionRule(index){
+  if(!confirm("この例外設定を削除しますか？"))return;
+  rules.exceptions.splice(index,1);
+  localStorage.setItem("portal-rules-v2",JSON.stringify(rules));
+  addChangeLog("例外日削除","例外設定を削除しました");
+  markUpdated(["settings","calendar"]);
+  render(false);
+}
+function renderExceptionList(){
+  const box=el("exceptionList"); if(!box)return;
+  box.innerHTML=(rules.exceptions||[]).length ? rules.exceptions.map((ex,i)=>{
+    const meta=eventMeta(ex.kind);
+    const action=ex.action=="move"?"移動":ex.action=="cancel"?"中止":"追加";
+    const dateText=ex.action=="cancel"?`${jpDate(ex.from)}を中止`:(ex.action=="move"?`${jpDate(ex.from)} → ${jpDate(ex.to)}`:`${jpDate(ex.to)}に追加`);
+    return `<div class="exception-item"><b>${meta.name} / ${action}</b><span>${dateText}</span><div class="badge-reason">${ex.reason||"例外"}</div><div class="item-actions"><button class="delete-btn" title="削除" onclick="deleteExceptionRule(${i})">・・・</button></div></div>`
+  }).join("") : `<div class="exception-item"><span>例外日はまだありません</span></div>`;
+}
+function saveNotificationSettings(){
+  notificationSettings={
+    burn:el("notifyBurn").checked,
+    res:el("notifyRes").checked,
+    other:el("notifyOther").checked,
+    timing:el("notifyTiming").value
+  };
+  localStorage.setItem("portal-notification-settings-v1",JSON.stringify(notificationSettings));
+  addChangeLog("通知設定変更","通知設定を変更しました");
+  renderNotificationPreview();
+  alert("通知設定を保存しました");
+}
+function renderNotificationSettings(){
+  if(!el("notifyBurn"))return;
+  el("notifyBurn").checked=notificationSettings.burn!==false;
+  el("notifyRes").checked=notificationSettings.res!==false;
+  el("notifyOther").checked=notificationSettings.other!==false;
+  el("notifyTiming").value=notificationSettings.timing||"prev19";
+}
+function renderNotificationPreview(){
+  const box=el("notificationPreview"); if(!box)return;
+  const today=todayStr();
+  const resKinds=["can","plastic","nonburn","bottle","paper","hazard","res"];
+  const filtered=events.filter(e=>{
+    if(e.date<today)return false;
+    if(e.kind=="burn")return notificationSettings.burn!==false;
+    if(resKinds.includes(e.kind))return notificationSettings.res!==false;
+    if(["bulk","center"].includes(e.kind))return notificationSettings.other!==false;
+    return true;
+  }).slice(0,10);
+  box.innerHTML=filtered.length?filtered.map(e=>{
+    const timing=notificationSettings.timing=="today7"?"当日 7:00":notificationSettings.timing=="both"?"前日19:00 / 当日7:00":"前日 19:00";
+    return `<div class="notif-item"><b>${jpDate(e.date)} ${e.name}</b><span>${timing}に通知予定</span>${e.exception?`<div class="badge-reason">${e.reason}</div>`:""}</div>`;
+  }).join(""):`<div class="notif-item"><span>通知予定はありません</span></div>`;
+}
+
+function addBulkDate(){let v=el("bulkDate").value;if(!v)return;rules.bulkDates.push(v);rules.bulkDates=[...new Set(rules.bulkDates)].sort();localStorage.setItem("portal-rules-v2",JSON.stringify(rules));addChangeLog("日付追加","粗大ごみ日を追加しました");markUpdated(["settings","calendar"]);el("bulkDate").value="";render(false)}
+function addCenterDate(){let v=el("centerDate").value;if(!v)return;rules.centerDates.push(v);rules.centerDates=[...new Set(rules.centerDates)].sort();localStorage.setItem("portal-rules-v2",JSON.stringify(rules));addChangeLog("日付追加","環境センター受入日を追加しました");markUpdated(["settings","calendar"]);el("centerDate").value="";render(false)}
+function renderBulkList(){el("bulkList").innerHTML=rules.bulkDates.length?"登録済み："+rules.bulkDates.map(d=>jpDate(d)).join("、"):"登録なし"; if(el("centerList"))el("centerList").innerHTML=rules.centerDates.length?"登録済み："+rules.centerDates.map(d=>jpDate(d)).join("、"):"登録なし"}
+function nthWeekday(y,m,weekday,nth){let c=0;for(let d=1;d<=31;d++){let dt=new Date(y,m,d);if(dt.getMonth()!=m)break;if(dt.getDay()==weekday){c++;if(c==nth)return dt}}return null}
+function fmtLocal(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function fiscalMonths(fy){return Array.from({length:12},(_,i)=>{let m=(i+3)%12;let y=fy+(m<3?1:0);return {y,m}})}
+function inFiscalYear(dateStr,fy){let d=new Date(dateStr);let start=new Date(fy,3,1);let end=new Date(fy+1,3,1);return d>=start&&d<end}
+function eventKey(e){return `${e.date}|${e.kind}|${e.name}`}
+function applyExceptions(out){
+  (rules.exceptions||[]).forEach(ex=>{
+    const kind=ex.kind;
+    if(ex.action=="move"){
+      out=out.filter(e=>!(e.date==ex.from && e.kind==kind));
+      if(ex.to){
+        const meta=eventMeta(kind);
+        out.push({date:ex.to,name:meta.name,group:meta.group,kind,exception:true,reason:ex.reason||"例外変更"});
+      }
+    }else if(ex.action=="cancel"){
+      out=out.filter(e=>!(e.date==ex.from && e.kind==kind));
+    }else if(ex.action=="add"){
+      if(ex.to){
+        const meta=eventMeta(kind);
+        out.push({date:ex.to,name:meta.name,group:meta.group,kind,exception:true,reason:ex.reason||"例外追加"});
+      }
+    }
+  });
+  const seen=new Set();
+  return out.filter(e=>{const k=eventKey(e);if(seen.has(k))return false;seen.add(k);return true});
+}
+function eventMeta(kind){
+  if(kind=="burn")return {name:"燃やすごみ",group:"もやすしかないゴミ"};
+  if(kind=="bulk")return {name:"粗大ごみ",group:""};
+  if(kind=="center")return {name:"環境センター受入日",group:""};
+  const r=(rules.resources||[]).find(x=>x.code==kind);
+  return {name:r?r.name:"資源ごみ",group:"資源ごみ"};
+}
+function generateEvents(){
+  let fy=rules.year;let out=[];
+  fiscalMonths(fy).forEach(({y,m})=>{
+    for(let d=1;d<=31;d++){
+      let dt=new Date(y,m,d);if(dt.getMonth()!=m)break;
+      if(rules.burnDays.includes(dt.getDay()))out.push({date:fmtLocal(dt),name:"燃やすごみ",group:"もやすしかないゴミ",kind:"burn"})
+    }
+    rules.resources.forEach(r=>{
+      if(m+1<r.startMonth)return;
+      if(r.freq=="weekly"){
+        for(let d=1;d<=31;d++){
+          let dt=new Date(y,m,d);if(dt.getMonth()!=m)break;
+          if(dt.getDay()==r.day1)out.push({date:fmtLocal(dt),name:r.name,group:"資源ごみ",kind:r.code||"res"})
+        }
+      }else{
+        let dt1=nthWeekday(y,m,r.day1,r.week1);
+        if(dt1)out.push({date:fmtLocal(dt1),name:r.name,group:"資源ごみ",kind:r.code||"res"});
+        if(r.freq=="2"){
+          let dt2=nthWeekday(y,m,r.day2,r.week2);
+          if(dt2)out.push({date:fmtLocal(dt2),name:r.name,group:"資源ごみ",kind:r.code||"res"})
+        }
+      }
+    })
+  });
+  rules.bulkDates.filter(d=>inFiscalYear(d,fy)).forEach(d=>out.push({date:d,name:"粗大ごみ",group:"",kind:"bulk"}));
+  rules.centerDates.filter(d=>inFiscalYear(d,fy)).forEach(d=>out.push({date:d,name:"環境センター受入日",group:"",kind:"center"}));
+  out=applyExceptions(out);
+  return out.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function todayStr(){return fmtLocal(new Date())}function jpDate(s){let d=new Date(s+"T00:00:00");return `${d.getMonth()+1}月${d.getDate()}日（${"日月火水木金土"[d.getDay()]}）`}
+function next(kind){let t=todayStr();return events.find(e=>e.date>=t && e.kind==kind)}
+
+function renderTodayTodo(){
+  const box=el("todayTodo"); if(!box)return;
+  const t=todayStr();
+  const resKinds=["can","plastic","nonburn","bottle","paper","hazard","res"];
+  const todays=events.filter(e=>e.date==t);
+  const items=[];
+  const emergency=boardPosts.find(p=>(p.priority||"normal")=="emergency");
+  if(todays.length){
+    todays.forEach(e=>items.push(`今日は ${e.name} です`));
+  }else{
+    const nextAll=events.find(e=>e.date>=t);
+    if(nextAll)items.push(`次回は ${jpDate(nextAll.date)} の ${nextAll.name}`);
+    else items.push("直近のごみ予定はありません");
+  }
+  if(emergency)items.push(`緊急回覧：${emergency.title}`);
+  const unreadContact=contactPosts.length;
+  if(unreadContact)items.push(`お問い合わせ ${unreadContact}件を確認できます`);
+  box.innerHTML=items.slice(0,4).map(x=>`<div class="todo-item">・${x}</div>`).join("");
+}
+function setUIMode(mode){
+  uiMode=mode;
+  localStorage.setItem("portal-ui-mode",mode);
+  applyUIMode();
+}
+function applyUIMode(){
+  document.documentElement.classList.toggle("large-mode",uiMode=="large");
+  if(el("uiModeNormal"))el("uiModeNormal").classList.toggle("active",uiMode!="large");
+  if(el("uiModeLarge"))el("uiModeLarge").classList.toggle("active",uiMode=="large");
+}
+
+function renderHome(){let t=todayStr();const emergencyPost=boardPosts.find(p=>(p.priority||"normal")=="emergency");if(el("emergencyBanner"))el("emergencyBanner").innerHTML=emergencyPost?`<div class="emergency-banner">🚨 ${emergencyPost.title}</div>`:"";let resKinds=["can","plastic","nonburn","bottle","paper","hazard","res"];let b=events.find(e=>e.date==t&&e.kind=="burn"),r=events.find(e=>e.date==t&&resKinds.includes(e.kind)),bulk=events.find(e=>e.date==t&&e.kind=="bulk"),center=events.find(e=>e.date==t&&e.kind=="center");let bn=next("burn"),rn=events.find(e=>e.date>=t&&resKinds.includes(e.kind)),bulkn=next("bulk"),centern=next("center");el("burnToday").textContent=b?b.name:"今日の収集はありません";el("burnNext").textContent=bn?`次回 ${jpDate(bn.date)}`:"次回 --";el("resToday").textContent=r?r.name:"今日の収集はありません";el("resNext").textContent=rn?`次回 ${jpDate(rn.date)}`:"次回 --";el("resKind").textContent=rn?rn.name:"資源ごみ";el("bulkNext").textContent=bulk?"今日":(bulkn?`次回 ${jpDate(bulkn.date)}`:"次回 --");el("centerNext").textContent=center?"今日":(centern?`次回 ${jpDate(centern.date)}`:"次回 --")}
+function renderNotice(){
+  const all=[...customNotices.map((n,i)=>({...n,_idx:i,base:false})),...getBaseNotices()];
+  const htmlAll=all.map((n)=>{
+    return `<div class="notice" style="position:relative"><span class="label ${n.color||"green"}">${n.type}</span><div><span class="muted">${n.date}</span><br><b>${n.text}</b></div><span>›</span></div>`;
+  }).join("");
+  const htmlHome=all.slice(0,3).map((n)=>{
+    return `<div class="notice" style="position:relative"><span class="label ${n.color||"green"}">${n.type}</span><div><span class="muted">${n.date}</span><br><b>${n.text}</b></div><span>›</span></div>`;
+  }).join("");
+  if(el("noticeHome"))el("noticeHome").innerHTML=htmlHome;
+  if(el("noticeAll"))el("noticeAll").innerHTML=htmlAll;
+}
+function addNoticePost(){
+  const type=el("noticeType").value;
+  const title=el("noticeTitle").value||"お知らせ";
+  const text=el("noticeText").value||"内容未入力";
+  const color=type=="注意"?"orange":type=="環境センター"?"blue":"green";
+  customNotices.unshift({type,date:new Date().toLocaleDateString("ja-JP"),text:title+"： "+text,color});
+  localStorage.setItem("portal-custom-notices-v11",JSON.stringify(customNotices));
+  addChangeLog("お知らせ変更","お知らせを変更しました");
+  el("noticeTitle").value="";
+  el("noticeText").value="";
+  renderNotice();
+  openPage("notice");
+}
+function deleteNoticePost(index){
+  if(index>=customNotices.length)return;
+  if(!confirm("このお知らせを削除しますか？"))return;
+  customNotices.splice(index,1);
+  localStorage.setItem("portal-custom-notices-v11",JSON.stringify(customNotices));
+  addChangeLog("お知らせ削除","お知らせを削除しました");
+  renderNotice();
+  renderHistories();
+}
+function deleteBaseNotice(id){
+  if(!confirm("このお知らせを削除しますか？"))return;
+  if(!deletedBaseNotices.includes(id))deletedBaseNotices.push(id);
+  localStorage.setItem("portal-deleted-base-notices-v22",JSON.stringify(deletedBaseNotices));
+  addChangeLog("お知らせ削除","お知らせを削除しました");
+  renderNotice();
+  renderHistories();
+}
+function renderSchedule(){let t=todayStr();el("scheduleList").innerHTML=events.filter(e=>e.date>=t).slice(0,6).map(e=>{let diff=Math.ceil((new Date(e.date+"T00:00:00")-new Date(t+"T00:00:00"))/86400000);return `<div class="schedule"><span class="bar ${e.kind=="burn"?"redbar":""}"></span><div class="schedule-main"><div class="schedule-top"><span class="schedule-date">${jpDate(e.date)}</span><span class="muted">${diff==0?"今日":"あと"+diff+"日"}</span><span class="pill ${e.kind=="burn"?"redpill":""}">${e.group}</span></div><div class="schedule-name">${e.name}${e.exception?` <span class="badge-reason">${e.reason}</span>`:""}</div></div><span>›</span></div>`}).join("")}
+
+
+function getFiscalYearForDate(d){
+  const y=d.getFullYear();
+  return d.getMonth()>=3 ? y : y-1;
+}
+function initCalendarMonthSelect(force=false){
+  const sel=el("calendarMonthSelect");
+  if(!sel)return;
+  const today=new Date();
+  const currentFy=getFiscalYearForDate(today);
+  if(!rules.year || Math.abs(rules.year-currentFy)>2){
+    rules.year=currentFy;
+  }
+  const fy=rules.year||currentFy;
+  const months=fiscalMonths(fy);
+  const before=sel.value;
+  const todayValue=todayStr().slice(0,7);
+  sel.innerHTML=months.map(({y,m})=>{
+    const v=`${y}-${String(m+1).padStart(2,"0")}`;
+    return `<option value="${v}">${y}年 ${m+1}月</option>`;
+  }).join("");
+  if(!force && before && [...sel.options].some(o=>o.value==before)){
+    sel.value=before;
+  }else if([...sel.options].some(o=>o.value==todayValue)){
+    sel.value=todayValue;
+  }else{
+    sel.value=sel.options[0]?.value||`${fy}-04`;
+  }
+}
+function renderCalendar(){
+  const box=el("calendarView");
+  if(!box)return;
+  initCalendarMonthSelect(false);
+  const sel=el("calendarMonthSelect");
+  const selected=sel&&sel.value?sel.value:todayStr().slice(0,7);
+  const [yy,mm]=selected.split("-").map(Number);
+  const y=yy,m=mm-1;
+  const fy=rules.year||getFiscalYearForDate(new Date());
+
+  let html=`<div class="fy-title">${fy}年度（${fy}年4月〜${fy+1}年3月）</div>`;
+  html+=`<p class="month-select-note">表示月を切り替えて確認できます。日付をタップすると、その日の予定を追加・削除できます。</p>`;
+
+  let first=new Date(y,m,1),last=new Date(y,m+1,0).getDate(),blanks=first.getDay();
+  let cells=["日","月","火","水","木","金","土"].map(w=>`<div class="wd">${w}</div>`).join("");
+  for(let i=0;i<blanks;i++)cells+="<div></div>";
+  for(let d=1;d<=last;d++){
+    let key=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    let evs=events.filter(e=>e.date==key);
+    cells+=`<div class="day ${key==todayStr()?"today":""}" onclick="openDayManage('${key}')"><div class="dnum">${d}</div>${evs.map(e=>`<span class="chip ${e.kind}" title="${e.reason||""}">${e.name.slice(0,4)}</span>`).join("")}</div>`;
+  }
+  html+=`<section class="month"><h3>${m+1}月 <span class="small">${y}年</span></h3><div class="days">${cells}</div></section>`;
+  box.innerHTML=html;
+}
+
+function renderRecords(){
+  el("recordList").innerHTML=records.slice(0,3).map((r,i)=>`<div class="record"><div><b>${r.date}</b><br><span class="label ${r.type.includes("資源")?"green":"red"}">${r.type}</span><p>${r.text}</p><div class="item-actions"><button class="delete-btn" title="削除" onclick="deleteRecord(${i})">・・・</button></div></div>${r.img?`<img class="record-img" src="${r.img}" onclick="openViewer('分別サポート記録', r.img, 'image')">`:`<div class="record-img"></div>`}<span></span></div>`).join("");
+}
+function deleteRecord(index){
+  if(!confirm("この分別サポート記録を削除しますか？"))return;
+  records.splice(index,1);
+  localStorage.setItem("portal-records-v2",JSON.stringify(records));
+  addChangeLog("記録削除","分別サポート記録を削除しました");
+  markUpdated(["record"]);
+  renderRecords();
+  renderHistories();
+}
+
+
+function renderCommittee(){
+  const max=5;
+  const circular=boardPosts.map((p,i)=>({...p,_idx:i})).filter(p=>p.type=="回覧").slice(0,max);
+  const activity=boardPosts.map((p,i)=>({...p,_idx:i})).filter(p=>p.type=="活動状況").slice(0,max);
+  const contacts=contactPosts.map((p,i)=>({...p,_idx:i})).slice(0,max);
+  const boardHtml=(arr,empty)=>arr.length?arr.map(p=>`<div class="board-post"><div><span class="label ${p.type=="回覧"?"green":"blue"}">${p.type}</span> <span class="board-meta">${p.date}</span></div><h3>${p.title}</h3><div>${p.text}</div>${p.img?`<img class="board-img" src="${p.img}" onclick="openViewer(p.title||'委員会掲示', p.img, 'image')">`:""}<div class="item-actions"><button class="delete-btn" title="削除" onclick="deleteBoardPost(${p._idx})">・・・</button></div></div>`).join(""):`<div class="board-post"><span class="muted">${empty}</span></div>`;
+  const contactHtml=contacts.length?contacts.map(p=>`<div class="contact-post"><div><span class="label orange">お問い合わせ</span> <span class="board-meta">${p.date}</span></div><h3>${p.name||"匿名"}</h3><div>${p.text}</div><div class="item-actions"><button class="delete-btn" title="削除" onclick="deleteContactPost(${p._idx})">・・・</button></div></div>`).join(""):`<div class="contact-post"><span class="muted">お問い合わせはまだありません</span></div>`;
+  if(el("circularList"))el("circularList").innerHTML=boardHtml(circular,"回覧はまだありません");
+  if(el("activityList"))el("activityList").innerHTML=boardHtml(activity,"活動状況はまだありません");
+  if(el("contactList"))el("contactList").innerHTML=contactHtml;
+  if(el("contactListForAdmin"))el("contactListForAdmin").innerHTML=contactHtml;
+}
+function addBoardPost(){
+  const type=el("boardType").value;
+  const priority=el("boardPriority").value;
+  const title=el("boardTitle").value||"タイトル未入力";
+  const text=el("boardText").value||"内容未入力";
+  const file=el("boardImage").files[0];
+  const savePost=(img="")=>{
+    boardPosts.unshift({date:new Date().toLocaleDateString("ja-JP"),type,priority,title,text,img});saveBoardPosts();
+    localStorage.setItem("portal-board-v2",JSON.stringify(boardPosts));
+    addChangeLog("掲示板変更","委員会掲示を変更しました");
+    markUpdated(["committee"]);
+    el("boardTitle").value="";
+    el("boardText").value="";
+    el("boardImage").value="";
+    renderCommittee();
+    alert("委員会掲示に追加しました");
+    openPage("committee");
+  };
+  if(file){let r=new FileReader();r.onload=()=>savePost(r.result);r.readAsDataURL(file)}else savePost();
+}
+function addContactPost(){
+  const name=el("contactName").value||"匿名";
+  const text=el("contactText").value||"内容未入力";
+  contactPosts.unshift({date:new Date().toLocaleDateString("ja-JP"),name,text});
+  localStorage.setItem("portal-contact-v2",JSON.stringify(contactPosts));
+  addChangeLog("お問い合わせ変更","お問い合わせを変更しました");
+  markUpdated(["committee"]);
+  el("contactName").value="";
+  el("contactText").value="";
+  renderCommittee();
+  openPage("committee");
+}
+function deleteBoardPost(index){
+  if(!confirm("この委員会掲示を削除しますか？"))return;
+  boardPosts.splice(index,1);
+  localStorage.setItem("portal-board-v2",JSON.stringify(boardPosts));
+    addChangeLog("掲示板変更","委員会掲示を変更しました");
+    markUpdated(["committee"]);
+  renderCommittee();
+  renderHistories();
+}
+function deleteContactPost(index){
+  if(!confirm("このお問い合わせを削除しますか？"))return;
+  contactPosts.splice(index,1);
+  localStorage.setItem("portal-contact-v2",JSON.stringify(contactPosts));
+  addChangeLog("お問い合わせ変更","お問い合わせを変更しました");
+  markUpdated(["committee"]);
+  renderCommittee();
+  renderHistories();
+}
+
+function addRecord(){let file=el("recImage").files[0];let save=(img="")=>{records.unshift({date:el("recDate").value.replaceAll("-","/"),type:el("recType").value,text:el("recText").value||"内容未入力",img});saveRecords();localStorage.setItem("portal-records-v2",JSON.stringify(records));addChangeLog("記録追加","分別サポート記録を追加しました");markUpdated(["record"]);renderRecords();openPage("home")};if(file){let r=new FileReader();r.onload=()=>save(r.result);r.readAsDataURL(file)}else save()}
+
+
+function parseYearMonth(dateText){
+  let d=String(dateText||"");
+  let m=d.match(/(\d{4})[\/\-年.](\d{1,2})/);
+  if(m)return {year:m[1],month:String(parseInt(m[2]))};
+  return {year:"その他",month:"その他"};
+}
+function fillYearSelect(id,items){
+  const sel=el(id); if(!sel)return;
+  const current=sel.value||"all";
+  const years=[...new Set(items.map(x=>parseYearMonth(x.date).year))].filter(Boolean).sort((a,b)=>String(b).localeCompare(String(a)));
+  sel.innerHTML=`<option value="all">すべての年</option>`+years.map(y=>`<option value="${y}">${y}年</option>`).join("");
+  sel.value=["all",...years].includes(current)?current:"all";
+}
+function renderHistoryList(listId,items,kind){
+  const box=el(listId); if(!box)return;
+  if(!items.length){box.innerHTML=`<div class="history-empty">履歴はありません</div>`;return;}
+  let last="";
+  box.innerHTML=items.map(item=>{
+    const ym=parseYearMonth(item.date); const group=`${ym.year}年 ${ym.month}月`;
+    const head=group!=last?(last=group,`<div class="history-group">${group}</div>`):"";
+    if(kind=="notice"){
+      const del=item.base
+        ? `<div class="item-actions"><button class="delete-btn" title="削除" onclick="deleteBaseNotice('${item.id}')">・・・</button></div>`
+        : `<div class="item-actions"><button class="delete-btn" title="削除" onclick="deleteNoticePost(${item._idx})">・・・</button></div>`;
+      return head+`<div class="notice" style="position:relative"><span class="label ${item.color||"green"}">${item.type}</span><div><span class="muted">${item.date}</span><br><b>${item.text}</b>${del}</div><span>›</span></div>`;
+    }
+    if(kind=="committee"){
+      return head+`<div class="board-post"><div><span class="label ${item.type=="回覧"?"green":"blue"}">${item.type}</span> <span class="board-meta">${item.date}</span></div><h3>${item.title}</h3><div>${item.text}</div>${item.img?`<img class="board-img" src="${item.img}">`:""}<div class="item-actions"><button class="delete-btn" title="削除" onclick="deleteBoardPost(${item._idx})">・・・</button></div></div>`;
+    }
+    return head+`<div class="record"><div><b>${item.date}</b><br><span class="label ${String(item.type).includes("資源")?"green":"red"}">${item.type}</span><p>${item.text}</p><div class="item-actions"><button class="delete-btn" title="削除" onclick="deleteRecord(${item._idx})">・・・</button></div></div>${item.img?`<img class="record-img" src="${item.img}">`:`<div class="record-img"></div>`}<span></span></div>`;
+  }).join("");
+}
+function renderHistories(){
+  const noticeItems=[...customNotices.map((n,i)=>({...n,_idx:i,base:false})),...getBaseNotices()];
+  const committeeItems=boardPosts.map((p,i)=>({...p,_idx:i}));
+  const recordItems=records.map((p,i)=>({...p,_idx:i}));
+  fillYearSelect("noticeHistoryYear",noticeItems); fillYearSelect("committeeHistoryYear",committeeItems); fillYearSelect("recordHistoryYear",recordItems);
+  const filter=(items,yearId,searchId,fields)=>{
+    const y=el(yearId)?.value||"all"; const q=(el(searchId)?.value||"").toLowerCase();
+    return items.filter(item=> (y=="all"||parseYearMonth(item.date).year==y) && (!q||fields.some(f=>String(item[f]||"").toLowerCase().includes(q))));
+  };
+  renderHistoryList("noticeHistoryList",filter(noticeItems,"noticeHistoryYear","noticeHistorySearch",["type","date","text"]),"notice");
+  renderHistoryList("committeeHistoryList",filter(committeeItems,"committeeHistoryYear","committeeHistorySearch",["type","date","title","text"]),"committee");
+  renderHistoryList("recordHistoryList",filter(recordItems,"recordHistoryYear","recordHistorySearch",["type","date","text"]),"record");
+}
+
+function addChangeLog(action, detail){
+  changeLogs.unshift({
+    date:new Date().toLocaleString("ja-JP"),
+    action,
+    detail
+  });
+  changeLogs=changeLogs.slice(0,100);
+  localStorage.setItem("portal-change-logs-v13",JSON.stringify(changeLogs));
+  renderChangeLog();
+}
+function renderChangeLog(){
+  const box=el("changeLogList");
+  if(!box)return;
+  box.innerHTML=changeLogs.slice(0,20).length
+    ? changeLogs.slice(0,20).map((l,i)=>`<div class="log-item"><div><span class="label blue">${l.action}</span> <span class="log-meta">${l.date}</span></div><b>${l.detail}</b><div class="item-actions"><button class="delete-btn" title="削除" onclick="deleteChangeLog(${i})">・・・</button></div></div>`).join("")
+    : `<div class="log-item"><span class="muted">変更記録はまだありません</span></div>`;
+}
+function deleteChangeLog(index){
+  if(!confirm("この変更記録を削除しますか？"))return;
+  changeLogs.splice(index,1);
+  localStorage.setItem("portal-change-logs-v13",JSON.stringify(changeLogs));
+  renderChangeLog();
+}
+function clearChangeLog(){
+  if(!confirm("すべての変更記録を削除しますか？"))return;
+  changeLogs=[];
+  localStorage.setItem("portal-change-logs-v13",JSON.stringify(changeLogs));
+  renderChangeLog();
+}
+function exportChangeLog(){
+  const text=JSON.stringify(changeLogs,null,2);
+  const blob=new Blob([text],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="gomi_change_log.json";
+  a.click();
+}
+
+function markUpdated(keys){
+  keys.forEach(k=>navUpdates[k]=true);
+  localStorage.setItem("portal-nav-updates-v12",JSON.stringify(navUpdates));
+  renderNavIndicators();
+}
+function clearUpdated(page){
+  const map={rules:"settings",calendar:"calendar",recordForm:"record",committee:"committee",committeeAdd:"committee",contactForm:"committee"};
+  const key=map[page];
+  if(key && navUpdates[key]){
+    navUpdates[key]=false;
+    localStorage.setItem("portal-nav-updates-v12",JSON.stringify(navUpdates));
+    renderNavIndicators();
+  }
+}
+function renderNavIndicators(){
+  const pairs={settings:"navSettings",calendar:"navCalendar",record:"navRecord",committee:"navCommittee"};
+  Object.entries(pairs).forEach(([key,id])=>{
+    const b=el(id);
+    if(b)b.classList.toggle("has-update",!!navUpdates[key]);
+  });
+}
+
+function openHistoryMenu(from){historyReturnPage=from||"home";openPage("historyMenu")}
+
+function toggleFabMenu(){
+ const nav=document.getElementById('fabNav');
+ const bd=document.getElementById('fabBackdrop');
+ nav.classList.toggle('open');
+ bd.classList.toggle('active');
+}
+function closeFabMenu(){
+ document.getElementById('fabNav').classList.remove('open');
+ document.getElementById('fabBackdrop').classList.remove('active');
+}
+function fabOpenPage(id){
+ openPage(id);
+ closeFabMenu();
+}
+
+
+
+const LANG_LABELS={
+  ja:{name:"日本語",home:"ホーム",calendar:"カレンダー",committee:"委員会",record:"記録",settings:"設定",
+    notice:"お知らせ",today:"今日のごみ",burn:"もやすしかないゴミ",resource:"資源ごみ",other:"その他ゴミ",
+    bulky:"粗大ごみ",center:"環境センター受入日",next:"次回",none:"今日の収集はありません",
+    envInfo:"かんきょう情報", envRule:"分別ルールはこちら", envCal:"かんきょうカレンダー",
+    viewEnvCal:"かんきょうカレンダーを見る", viewCalendar:"収集日カレンダーを見る",
+    support:"分別サポート記録", committeeFull:"環境衛生推進委員会", inquiry:"お問い合わせ",
+    displayMonth:"表示月", yearCal:"年度カレンダー", language:"日本語"},
+  en:{name:"English",home:"Home",calendar:"Calendar",committee:"Committee",record:"Records",settings:"Settings",
+    notice:"Notices",today:"Today's garbage",burn:"Burnable garbage",resource:"Recyclables",other:"Other garbage",
+    bulky:"Bulky garbage",center:"Environment Center day",next:"Next",none:"No collection today",
+    envInfo:"Environment info", envRule:"Sorting rules here", envCal:"Environment calendar",
+    viewEnvCal:"View environment calendar", viewCalendar:"View collection calendar",
+    support:"Sorting support records", committeeFull:"Environmental Promotion Committee", inquiry:"Contact",
+    displayMonth:"Month", yearCal:"Fiscal year calendar", language:"English"},
+  ne:{name:"नेपाली",home:"गृह",calendar:"क्यालेन्डर",committee:"समिति",record:"रेकर्ड",settings:"सेटिङ",
+    notice:"सूचना",today:"आजको फोहोर",burn:"जल्ने फोहोर",resource:"रिसाइकल फोहोर",other:"अन्य फोहोर",
+    bulky:"ठूलो फोहोर",center:"पर्यावरण केन्द्र दिन",next:"अर्को",none:"आज संकलन छैन",
+    envInfo:"पर्यावरण जानकारी", envRule:"छुट्याउने नियम यहाँ", envCal:"पर्यावरण क्यालेन्डर",
+    viewEnvCal:"क्यालेन्डर हेर्नुहोस्", viewCalendar:"संकलन क्यालेन्डर",
+    support:"फोहोर छुट्याउने रेकर्ड", committeeFull:"पर्यावरण सरसफाइ समिति", inquiry:"सोधपुछ",
+    displayMonth:"महिना", yearCal:"वार्षिक क्यालेन्डर", language:"नेपाली"},
+  bn:{name:"বাংলা",home:"হোম",calendar:"ক্যালেন্ডার",committee:"কমিটি",record:"রেকর্ড",settings:"সেটিং",
+    notice:"নোটিশ",today:"আজকের আবর্জনা",burn:"জ্বালানো যায় এমন আবর্জনা",resource:"রিসাইকেল আবর্জনা",other:"অন্যান্য আবর্জনা",
+    bulky:"বড় আবর্জনা",center:"পরিবেশ কেন্দ্রের দিন",next:"পরবর্তী",none:"আজ সংগ্রহ নেই",
+    envInfo:"পরিবেশ তথ্য", envRule:"বাছাই নিয়ম এখানে", envCal:"পরিবেশ ক্যালেন্ডার",
+    viewEnvCal:"ক্যালেন্ডার দেখুন", viewCalendar:"সংগ্রহ ক্যালেন্ডার",
+    support:"বাছাই সহায়তা রেকর্ড", committeeFull:"পরিবেশ স্বাস্থ্য কমিটি", inquiry:"যোগাযোগ",
+    displayMonth:"মাস", yearCal:"বার্ষিক ক্যালেন্ডার", language:"বাংলা"},
+  ur:{name:"اردو",home:"ہوم",calendar:"کیلنڈر",committee:"کمیٹی",record:"ریکارڈ",settings:"ترتیبات",
+    notice:"اطلاع",today:"آج کا کچرا",burn:"جلنے والا کچرا",resource:"ری سائیکل کچرا",other:"دیگر کچرا",
+    bulky:"بڑا کچرا",center:"ماحولیاتی مرکز کا دن",next:"اگلا",none:"آج کوئی جمع نہیں",
+    envInfo:"ماحولیاتی معلومات", envRule:"چھانٹنے کے اصول یہاں", envCal:"ماحولیاتی کیلنڈر",
+    viewEnvCal:"کیلنڈر دیکھیں", viewCalendar:"جمع کرنے کا کیلنڈر",
+    support:"کچرا چھانٹنے کا ریکارڈ", committeeFull:"ماحولیاتی صحت کمیٹی", inquiry:"رابطہ",
+    displayMonth:"مہینہ", yearCal:"سالانہ کیلنڈر", language:"اردو"},
+  hi:{name:"हिन्दी",home:"होम",calendar:"कैलेंडर",committee:"समिति",record:"रिकॉर्ड",settings:"सेटिंग",
+    notice:"सूचना",today:"आज का कचरा",burn:"जलने वाला कचरा",resource:"रीसायकल कचरा",other:"अन्य कचरा",
+    bulky:"बड़ा कचरा",center:"पर्यावरण केंद्र दिवस",next:"अगला",none:"आज संग्रह नहीं है",
+    envInfo:"पर्यावरण जानकारी", envRule:"छँटाई नियम यहाँ", envCal:"पर्यावरण कैलेंडर",
+    viewEnvCal:"कैलेंडर देखें", viewCalendar:"संग्रह कैलेंडर",
+    support:"कचरा छँटाई रिकॉर्ड", committeeFull:"पर्यावरण स्वास्थ्य समिति", inquiry:"संपर्क",
+    displayMonth:"महीना", yearCal:"वार्षिक कैलेंडर", language:"हिन्दी"},
+  vi:{name:"Tiếng Việt",home:"Trang chủ",calendar:"Lịch",committee:"Ủy ban",record:"Ghi chép",settings:"Cài đặt",
+    notice:"Thông báo",today:"Rác hôm nay",burn:"Rác đốt được",resource:"Rác tái chế",other:"Rác khác",
+    bulky:"Rác cồng kềnh",center:"Ngày trung tâm môi trường",next:"Lần tới",none:"Hôm nay không thu gom",
+    envInfo:"Thông tin môi trường", envRule:"Quy tắc phân loại", envCal:"Lịch môi trường",
+    viewEnvCal:"Xem lịch môi trường", viewCalendar:"Xem lịch thu gom",
+    support:"Ghi chép hỗ trợ phân loại", committeeFull:"Ủy ban vệ sinh môi trường", inquiry:"Liên hệ",
+    displayMonth:"Tháng", yearCal:"Lịch năm tài chính", language:"Tiếng Việt"},
+  pt:{name:"Português",home:"Início",calendar:"Calendário",committee:"Comitê",record:"Registros",settings:"Config.",
+    notice:"Avisos",today:"Lixo de hoje",burn:"Lixo queimável",resource:"Recicláveis",other:"Outros lixos",
+    bulky:"Lixo grande",center:"Dia do centro ambiental",next:"Próximo",none:"Sem coleta hoje",
+    envInfo:"Info ambiental", envRule:"Regras de separação", envCal:"Calendário ambiental",
+    viewEnvCal:"Ver calendário ambiental", viewCalendar:"Ver calendário de coleta",
+    support:"Registros de separação", committeeFull:"Comitê de saúde ambiental", inquiry:"Contato",
+    displayMonth:"Mês", yearCal:"Calendário anual", language:"Português"},
+  zh:{name:"中文",home:"首页",calendar:"日历",committee:"委员会",record:"记录",settings:"设置",
+    notice:"通知",today:"今天的垃圾",burn:"可燃垃圾",resource:"资源垃圾",other:"其他垃圾",
+    bulky:"大件垃圾",center:"环境中心接收日",next:"下次",none:"今天没有收集",
+    envInfo:"环境信息", envRule:"分类规则在这里", envCal:"环境日历",
+    viewEnvCal:"查看环境日历", viewCalendar:"查看收集日历",
+    support:"分类支持记录", committeeFull:"环境卫生推进委员会", inquiry:"咨询",
+    displayMonth:"月份", yearCal:"年度日历", language:"中文"}
+};
+let currentLang=localStorage.getItem("portal-lang-v1")||"ja";
+function toggleLangMenu(){
+  const p=document.getElementById("langPanel");
+  if(p)p.classList.toggle("active");
+}
+function setLanguage(lang){
+  currentLang=lang;
+  localStorage.setItem("portal-lang-v1",lang);
+  const p=document.getElementById("langPanel");
+  if(p)p.classList.remove("active");
+  applyLanguage();
+}
+function t(key){
+  return (LANG_LABELS[currentLang]&&LANG_LABELS[currentLang][key])||LANG_LABELS.ja[key]||key;
+}
+function applyLanguage(){
+  const btn=document.getElementById("langBtn");
+  if(btn)btn.textContent="🌐 "+t("language");
+  document.querySelectorAll(".lang-option").forEach(b=>b.classList.toggle("active",b.dataset.lang===currentLang));
+
+  const map=[
+    ["h1", "ごみ収集ポータル"],
+    [".fab-item[data-page='home']", t("home")],
+    [".fab-item[data-page='calendar']", t("calendar")],
+    [".fab-item[data-page='committee']", t("committee")],
+    [".fab-item[data-page='recordForm']", t("record")],
+    [".fab-item[data-page='rules']", t("settings")]
+  ];
+  map.forEach(([sel,val])=>{const e=document.querySelector(sel);if(e&&sel.includes("fab-item")){const icon=e.querySelector("span")?.outerHTML||"";e.innerHTML=icon+val;}});
+
+  replaceStaticLabels();
+}
+function replaceTextInElement(elm, fromList, to){
+  if(!elm)return;
+  elm.childNodes.forEach(n=>{
+    if(n.nodeType===3){
+      fromList.forEach(f=>{n.nodeValue=n.nodeValue.replaceAll(f,to);});
+    }
+  });
+}
+function replaceStaticLabels(){
+  const pairs=[
+    [["お知らせ","Notices","सूचना","নোটিশ","اطلاع","सूचना","Thông báo","Avisos","通知"], t("notice")],
+    [["今日のごみ","Today's garbage","आजको फोहोर","আজকের আবর্জনা","آج کا کچرا","आज का कचरा","Rác hôm nay","Lixo de hoje","今天的垃圾"], t("today")],
+    [["もやすしかないゴミ","Burnable garbage","जल्ने फोहोर","জ্বালানো যায় এমন আবর্জনা","جلنے والا کچرا","जलने वाला कचरा","Rác đốt được","Lixo queimável","可燃垃圾"], t("burn")],
+    [["資源ごみ","Recyclables","रिसाइकल फोहोर","রিসাইকেল আবর্জনা","ری سائیکل کچرا","रीसायकल कचरा","Rác tái chế","Recicláveis","资源垃圾"], t("resource")],
+    [["その他ゴミ","Other garbage","अन्य फोहोर","অন্যান্য আবর্জনা","دیگر کچرا","अन्य कचरा","Rác khác","Outros lixos","其他垃圾"], t("other")],
+    [["粗大ごみ","Bulky garbage","ठूलो फोहोर","বড় আবর্জনা","بڑا کچرا","बड़ा कचरा","Rác cồng kềnh","Lixo grande","大件垃圾"], t("bulky")],
+    [["環境センター受入日","Environment Center day","पर्यावरण केन्द्र दिन","পরিবেশ কেন্দ্রের দিন","ماحولیاتی مرکز کا دن","पर्यावरण केंद्र दिवस","Ngày trung tâm môi trường","Dia do centro ambiental","环境中心接收日"], t("center")],
+    [["かんきょう情報","Environment info","पर्यावरण जानकारी","পরিবেশ তথ্য","ماحولیاتی معلومات","पर्यावरण जानकारी","Thông tin môi trường","Info ambiental","环境信息"], t("envInfo")],
+    [["分別ルールはこちら","Sorting rules here","छुट्याउने नियम यहाँ","বাছাই নিয়ম এখানে","چھانٹنے کے اصول یہاں","छँटाई नियम यहाँ","Quy tắc phân loại","Regras de separação","分类规则在这里"], t("envRule")],
+    [["かんきょうカレンダー","Environment calendar","पर्यावरण क्यालेन्डर","পরিবেশ ক্যালেন্ডার","ماحولیاتی کیلنڈر","पर्यावरण कैलेंडर","Lịch môi trường","Calendário ambiental","环境日历"], t("envCal")],
+    [["分別サポート記録","Sorting support records","फोहोर छुट्याउने रेकर्ड","বাছাই সহায়তা রেকর্ড","کچرا چھانٹنے کا ریکارڈ","कचरा छँटाई रिकॉर्ड","Ghi chép hỗ trợ phân loại","Registros de separação","分类支持记录"], t("support")],
+    [["環境衛生推進委員会","Environmental Promotion Committee","पर्यावरण सरसफाइ समिति","পরিবেশ স্বাস্থ্য কমিটি","ماحولیاتی صحت کمیٹی","पर्यावरण स्वास्थ्य समिति","Ủy ban vệ sinh môi trường","Comitê de saúde ambiental","环境卫生推进委员会"], t("committeeFull")],
+    [["お問い合わせ","Contact","सोधपुछ","যোগাযোগ","رابطہ","संपर्क","Liên hệ","Contato","咨询"], t("inquiry")],
+    [["年度カレンダー","Fiscal year calendar","वार्षिक क्यालेन्डर","বার্ষিক ক্যালেন্ডার","سالانہ کیلنڈر","वार्षिक कैलेंडर","Lịch năm tài chính","Calendário anual","年度日历"], t("yearCal")],
+    [["表示月","Month","महिना","মাস","مہینہ","महीना","Tháng","Mês","月份"], t("displayMonth")]
+  ];
+  const selectors="h1,h2,h3,b,label,button,p,span,small,a";
+  document.querySelectorAll(selectors).forEach(elm=>{
+    pairs.forEach(([froms,to])=>replaceTextInElement(elm,froms,to));
+  });
+}
+
+function openPage(id,btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));el(id).classList.add("active");if(btn){document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));btn.classList.add("active")}clearUpdated(id);scrollTo(0,0)}
+
+function saveEnvironmentPdf(input){
+  const file=input.files&&input.files[0];
+  if(!file)return;
+  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){alert("PDFファイルを選択してください");input.value="";return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    localStorage.setItem("portal-environment-pdf-v1", reader.result);
+    localStorage.setItem("portal-environment-pdf-name-v1", file.name);
+    addChangeLog("かんきょう情報変更","PDFを更新しました");
+    renderEnvironmentPdf();renderEnvironmentCalendarPdf();
+    alert("かんきょう情報PDFを登録しました");
+  };
+  reader.readAsDataURL(file);
+}
+function clearEnvironmentPdf(){
+  const has=localStorage.getItem("portal-environment-pdf-v1");
+  if(!has){alert("削除するPDFはありません");return;}
+  if(!confirm("かんきょう情報のPDFを削除しますか？"))return;
+  localStorage.removeItem("portal-environment-pdf-v1");
+  localStorage.removeItem("portal-environment-pdf-name-v1");
+  addChangeLog("かんきょう情報変更","PDFを削除しました");
+  renderEnvironmentPdf();renderEnvironmentCalendarPdf();
+}
+function openEnvironmentPdf(){
+  const data=localStorage.getItem("portal-environment-pdf-v1");
+  if(!data){alert("かんきょう情報PDFがまだ登録されていません。設定ページ下部からPDFを追加してください。");return;}
+  openViewer("かんきょう情報", data, "pdf");
+}
+function renderEnvironmentPdf(){
+  const data=localStorage.getItem("portal-environment-pdf-v1");
+  const name=localStorage.getItem("portal-environment-pdf-name-v1")||"PDF登録済み";
+  const homeName=el("environmentPdfNameHome");
+  const settingName=el("environmentPdfNameSetting");
+  const btn=el("environmentOpenBtn");
+  if(homeName)homeName.textContent=data?`登録済み：${name}`:"";
+  if(settingName)settingName.textContent=data?`登録済み：${name}`:"";
+  if(btn)btn.textContent=data?"📄 かんきょう情報を見る":"📄 かんきょう情報を見る（）";
+}
+
+
+
+function openViewer(title, src, type="image"){
+  const modal=el("viewerModal");
+  const titleEl=el("viewerTitle");
+  const content=el("viewerContent");
+  const help=el("viewerHelp");
+  if(!modal||!content)return;
+  titleEl.textContent=title||"プレビュー";
+  if(type=="pdf"){
+    const pdfSrc = src + "#view=FitH&zoom=page-fit&toolbar=0&navpanes=0";
+    if(help)help.textContent="PDF全体表示。見づらい場合はピンチ操作で拡大できます。×で戻ります。";
+    content.innerHTML=`<object data="${pdfSrc}" type="application/pdf"><iframe src="${pdfSrc}"></iframe></object>`;
+  }else{
+    if(help)help.textContent="画像全体表示。見づらい場合はピンチ操作で拡大できます。×で戻ります。";
+    content.innerHTML=`<img src="${src}" alt="${title||"画像"}">`;
+  }
+  modal.classList.add("active");
+}
+function closeViewer(event){
+  if(event && event.target && event.target.id!="viewerModal")return;
+  const modal=el("viewerModal");
+  const content=el("viewerContent");
+  if(modal)modal.classList.remove("active");
+  if(content)content.innerHTML="";
+}
+function saveRecords(){
+  localStorage.setItem("portal-records-v2", JSON.stringify(records));
+}
+function saveBoardPosts(){
+  localStorage.setItem("portal-board-posts-v2", JSON.stringify(boardPosts));
+}
+function loadPersistentData(){
+  try{
+    const r=localStorage.getItem("portal-records-v2");
+    if(r) records=JSON.parse(r);
+  }catch(e){}
+  try{
+    const b=localStorage.getItem("portal-board-posts-v2");
+    if(b) boardPosts=JSON.parse(b);
+  }catch(e){}
+}
+
+
+function saveEnvironmentCalendarPdf(input){
+  const file=input.files&&input.files[0];
+  if(!file)return;
+  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){
+    alert("PDFファイルを選択してください");
+    input.value="";
+    return;
+  }
+  const reader=new FileReader();
+  reader.onload=()=>{
+    localStorage.setItem("portal-environment-calendar-pdf-v1", reader.result);
+    localStorage.setItem("portal-environment-calendar-pdf-name-v1", file.name);
+    if(typeof addChangeLog==="function")addChangeLog("かんきょうカレンダー変更","PDFを更新しました");
+    renderEnvironmentCalendarPdf();
+    alert("かんきょうカレンダーPDFを登録しました");
+  };
+  reader.readAsDataURL(file);
+}
+function clearEnvironmentCalendarPdf(){
+  const has=localStorage.getItem("portal-environment-calendar-pdf-v1");
+  if(!has){alert("削除するPDFはありません");return;}
+  if(!confirm("かんきょうカレンダーのPDFを削除しますか？"))return;
+  localStorage.removeItem("portal-environment-calendar-pdf-v1");
+  localStorage.removeItem("portal-environment-calendar-pdf-name-v1");
+  if(typeof addChangeLog==="function")addChangeLog("かんきょうカレンダー変更","PDFを削除しました");
+  renderEnvironmentCalendarPdf();
+}
+function openEnvironmentCalendarPdf(){
+  const data=localStorage.getItem("portal-environment-calendar-pdf-v1");
+  if(!data){alert("かんきょうカレンダーPDFがまだ登録されていません。設定ページからPDFを追加してください。");return;}
+  openViewer("かんきょうカレンダー", data, "pdf");
+}
+function renderEnvironmentCalendarPdf(){
+  const data=localStorage.getItem("portal-environment-calendar-pdf-v1");
+  const name=localStorage.getItem("portal-environment-calendar-pdf-name-v1")||"PDF登録済み";
+  const settingLabel=el("environmentCalendarPdfName");
+  const calLabel=el("environmentCalendarPdfNameCalendar");
+  const text=data?`登録済み：${name}`:"PDF未登録";
+  if(settingLabel)settingLabel.textContent=text;
+  if(calLabel)calLabel.textContent=text;
+}
+function render(resetForm=true){
+  events=generateEvents();
+  if(resetForm)initRuleForm();
+  renderHome();
+  renderNotice();
+  renderSchedule();
+  renderRecords();
+  renderCalendar();
+  renderEnvironmentCalendarPdf();
+  renderCommittee();
+  renderNavIndicators();
+  renderChangeLog();
+  renderHistories();
+  renderEnvironmentPdf();
+  renderEnvironmentCalendarPdf();
+  applyUIMode();
+  renderExceptionList();
+  renderNotificationSettings();
+  renderNotificationPreview();
+  renderDayManage();
+  if(el("recDate"))el("recDate").value=todayStr();
+  applyLanguage();
+}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}loadPersistentData();render();applyLanguage();
+
+window.addEventListener('beforeunload',()=>{
+ try{saveRecords();saveBoardPosts();}catch(e){}
+});
+</script>
+
+</body>
+</html>
